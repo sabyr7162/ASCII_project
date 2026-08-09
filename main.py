@@ -21,7 +21,7 @@ def check_arguments():
     parser.add_argument('--template', default='standard.txt', help='Template of ASCII art')
         
     parser.add_argument('--output', dest='banner',default='None', help='Output file to save ASCII art')
-    parser.add_argument('--color', nargs='+', help='Color name or RGB hex/value')
+    parser.add_argument('--color', nargs='+', default=False, help='Color name or RGB hex/value')
     parser.add_argument('--align', choices=['center', 'left', 'right', 'justify'], help="Alignment for text")
     parser.add_argument('--reverse', dest='reverse_file', help='File with ASCII art to convert back')
 
@@ -58,14 +58,14 @@ def main():
         lines = file.readlines()
 
     words = string.split('\\n')
-
+    should_color = False
     for word in words:
         scheme = ['' for _ in range(8)]
 
         for idx in range(len(word)):
             start_index = (ord(word[idx]) - 32) * 9 + 1
-
-            should_color = apply_all or (word[idx] in letters)
+            if color:
+                should_color = apply_all or (word[idx] in letters)
 
             # if word[idx] == '/' and word[idx + 1] == 'n':
             for i in range(start_index, start_index + 8):
