@@ -1,77 +1,91 @@
 import sys 
+import argparse
 from colorama import Fore, Style, init
+import time
 init()
 
+
+COLOR_MAP = {
+    'red': Fore.RED,
+    'green': Fore.GREEN,
+    'yellow': Fore.YELLOW,
+    'blue': Fore.BLUE,
+    'magenta': Fore.MAGENTA,
+    'cyan': Fore.CYAN,
+    'white': Fore.WHITE
+}
+
 def check_arguments():
-    result_dict = {}
-    # stupid approach. write loop 
-    length = len(sys.argv)
-    for i in range(1, length):
-        if "--option" in sys.argv[i]:
-            # banner = sys.argv[i].replace('--option==', '') # output file 
-            result_dict['banner'] = sys.argv[i].split('=', 1)[1]
-        elif '--color' in sys.argv[i]: # --color = <color> <letters to color> if letters not provided then color every letter
+    parser = argparse.ArgumentParser(description='ASCII Art')
+    parser.add_argument('string', default=None, help='Text to convert to ASCII art')
+    parser.add_argument('--template', default='standard.txt', help='Template of ASCII art')
+        
+    parser.add_argument('--output', dest='banner',default='None', help='Output file to save ASCII art')
+    parser.add_argument('--color', nargs='+', help='Color name or RGB hex/value')
+    parser.add_argument('--align', choices=['center', 'left', 'right', 'justify'], help="Alignment for text")
+    parser.add_argument('--reverse', dest='reverse_file', help='File with ASCII art to convert back')
 
-
-            # color = sys.argv[i].replace('--color==', '')
-            result_dict['color'] = sys.argv[i].split('=', 1)[1] 
-        elif '--align' in sys.argv[i]:
-            align = sys.argv[i].replace('--align==', '')
-            if align not in {'center', 'right', 'left', 'justify'}:
-                raise ValueError(f'No such alignment option as {align}')
-            else:
-                result_dict['align'] = align
-        elif '--reverse' in sys.argv[i]:
-            # reverse_file = sys.argv[i].replace('--reverse==', '')
-            result_dict['reverse_file'] = sys.argv[i].split('=', 1)[1]
-        elif sys.argv[i] in {'standard.txt', 'shadow.txt', 'thinkertoy.txt'}:
-            result_dict['template'] = sys.argv[i]
-        else:
-            result_dict['string'] = sys.argv[i]
-
-    return result_dict
+    return vars(parser.parse_args())
     
 
 def main(): 
     config = check_arguments()
 
-    if 'banner' in config:
-        banner = config['banner']
-    if 'color' in config:
-        color = config['color']
-    if 'align' in config:
-        align = config['align']
-    if 'reverse_file' in config:
-        reverse_file = config['reverse_file']
-    if 'template' in config:
-        template = config['template']
-    else:
-        template = 'standard.txt'
-    if 'string' in config:
-        word = config['string']
-    
+    string = config.get('string')
+    if not string:
+        print('No string was provided')
+        sys.exit(1) 
+    template = config.get('template')
+    print(template)
+    banner = config.get('banner')
+    color = config.get('color')
+    align = config.get('--align')
+    reverse = config.get('reverse_file')
+    apply_all = False
+    if color:
+        length = len(color)
+        color_code = COLOR_MAP.get(color[0].lower(), '')
+        if length == 1:
+            apply_all = True
+        if length == 2:
+            letters = color[1]
+
+
+        
+        
 
     with open(template, 'r') as file:
         lines = file.readlines()
 
-    words = word.split('\\n')
+    words = string.split('\\n')
+
     for word in words:
         scheme = ['' for _ in range(8)]
+
         for idx in range(len(word)):
             start_index = (ord(word[idx]) - 32) * 9 + 1
 
-            # if word[idx] == '/' and word[idx + 1] == 'n':
-                
-            
-            for i in range(start_index, start_index + 8):
-                # print([lines[i].rstrip('\r\n')])
-                line_num = i - start_index
-                scheme[line_num] += lines[i].rstrip('\r\n')
+            should_color = apply_all or (word[idx] in letters)
 
-        with open(banner, 'w') as file:
+            # if word[idx] == '/' and word[idx + 1] == 'n':
+            for i in range(start_index, start_index + 8):
+                #print([lines[i].rstrip('\r\n')])
+                line_num = i - start_index
+                char_line = lines[i].rstrip('\r\n')
+                # scheme[line_num] += lines[i].rstrip('\r\n')
+                if should_color:
+                    scheme[line_num] += f'{color_code}{char_line}{Style.RESET_ALL}'
+                else:
+                    scheme[line_num] += char_line
+                    
+        if banner != None:
+            with open(banner, 'w') as file:
+                for i in scheme:
+                    print(i)
+                    file.write(i + '\n')
+        else:   
             for i in scheme:
                 print(i)
-                file.write(i + '\n')
 
 
 if __name__ == '__main__':
