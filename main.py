@@ -50,7 +50,8 @@ def main():
             letters = color[1]
 
     
-     
+    if banner:
+        open(banner, 'w').close()
         
     try:
         with open(template, 'r') as file:
@@ -60,6 +61,7 @@ def main():
         sys.exit(1)
 
     words = string.split('\\n')
+    overall_length = len(words)
     should_color = False
     for word in words:
         scheme = ['' for _ in range(8)]
@@ -81,9 +83,9 @@ def main():
                     scheme[line_num] += char_line
 
         terminal_width = shutil.get_terminal_size().columns
-        art_width = len(word) * 8
+        art_width = len(word) * 8 + 10
         spaces = terminal_width - art_width
-        
+        between_space = spaces // overall_length
 
         for i in scheme:
             if align: 
@@ -94,11 +96,14 @@ def main():
                         print(i + ' ' * spaces)
                     case 'center':
                         print(' ' * (spaces // 2) + i)
+                    case 'justify':
+                        print(i)
             else:
                 print(i)
+        print(' ' * between_space)
 
         if banner:
-            with open(banner, 'w') as file:
+            with open(banner, 'a') as file:
                 for i in scheme:
                     file.write(i + '\n')
                 
