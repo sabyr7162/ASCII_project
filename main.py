@@ -2,8 +2,8 @@ import sys
 import argparse
 from colorama import Fore, Style, init
 import time
+import shutil
 init()
-
 
 COLOR_MAP = {
     'red': Fore.RED,
@@ -36,10 +36,10 @@ def main():
         print('No string was provided')
         sys.exit(1) 
     template = config.get('template')
-    print(template)
+    # print(template)
     banner = config.get('banner')
     color = config.get('color')
-    align = config.get('--align')
+    align = config.get('align')
     reverse = config.get('reverse_file')
     apply_all = False
     if color:
@@ -50,8 +50,8 @@ def main():
         if length == 2:
             letters = color[1]
 
-
-        
+    
+     
         
 
     with open(template, 'r') as file:
@@ -77,16 +77,28 @@ def main():
                     scheme[line_num] += f'{color_code}{char_line}{Style.RESET_ALL}'
                 else:
                     scheme[line_num] += char_line
-                    
+
+        terminal_width = shutil.get_terminal_size().columns
+        art_width = len(word) * 8
+        spaces = terminal_width - art_width
+        
         if banner != None:
             with open(banner, 'w') as file:
                 for i in scheme:
-                    print(i)
-                    file.write(i + '\n')
+                    if align: 
+                        match align: 
+                            case 'right':
+                                print(" " * spaces + i)
+                            case 'left':
+                                print(i + ' ' * spaces)
+                            case 'center':
+                                print(' ' * (spaces // 2) + i)
+                    else:
+                        print(i)
+                        file.write(i + '\n')
         else:   
             for i in scheme:
                 print(i)
-
 
 if __name__ == '__main__':
     main()
