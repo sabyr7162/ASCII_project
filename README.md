@@ -186,9 +186,9 @@ This project will help you learn about :
 
 Bonus:
 
-- 💎 Do "fs", check fs/README.md
-- 💎 Do "output", check output/README.md
-- 💎 💎 Do "color", check color/README.md
+- 💎 Do "fs", check fs/README.md # template
+- 💎 Do "output", check output/README.md # --option==
+- 💎 💎 Do "color", check color/README.md # 
 - 💎 💎 Do "justify", check justify/README.md
 - 💎 💎 Do "reverse", check reverse/README.md
 - 💎 💎 💎 Make "fs", "output", "color", "justify", "reverse" work together 

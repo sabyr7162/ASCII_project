@@ -1,7 +1,6 @@
 import sys 
 import argparse
 from colorama import Fore, Style, init
-import time
 import shutil
 init()
 
@@ -20,7 +19,7 @@ def check_arguments():
     parser.add_argument('string', default=None, help='Text to convert to ASCII art')
     parser.add_argument('--template', default='standard.txt', help='Template of ASCII art')
         
-    parser.add_argument('--output', dest='banner',default='None', help='Output file to save ASCII art')
+    parser.add_argument('--output', dest='banner',default=None, help='Output file to save ASCII art')
     parser.add_argument('--color', nargs='+', default=False, help='Color name or RGB hex/value')
     parser.add_argument('--align', choices=['center', 'left', 'right', 'justify'], help="Alignment for text")
     parser.add_argument('--reverse', dest='reverse_file', help='File with ASCII art to convert back')
@@ -53,9 +52,12 @@ def main():
     
      
         
-
-    with open(template, 'r') as file:
-        lines = file.readlines()
+    try:
+        with open(template, 'r') as file:
+            lines = file.readlines()
+    except FileNotFoundError:
+        print(f'ERROR: template {template} not found')
+        sys.exit(1)
 
     words = string.split('\\n')
     should_color = False
@@ -82,23 +84,24 @@ def main():
         art_width = len(word) * 8
         spaces = terminal_width - art_width
         
-        if banner != None:
+
+        for i in scheme:
+            if align: 
+                match align: 
+                    case 'right':
+                        print(" " * spaces + i)
+                    case 'left':
+                        print(i + ' ' * spaces)
+                    case 'center':
+                        print(' ' * (spaces // 2) + i)
+            else:
+                print(i)
+
+        if banner:
             with open(banner, 'w') as file:
                 for i in scheme:
-                    if align: 
-                        match align: 
-                            case 'right':
-                                print(" " * spaces + i)
-                            case 'left':
-                                print(i + ' ' * spaces)
-                            case 'center':
-                                print(' ' * (spaces // 2) + i)
-                    else:
-                        print(i)
-                        file.write(i + '\n')
-        else:   
-            for i in scheme:
-                print(i)
+                    file.write(i + '\n')
+                
 
 if __name__ == '__main__':
     main()
